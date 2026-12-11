@@ -10,7 +10,7 @@
 
       if (!inviteUrl) {
         el.classList.add('is-pending');
-        el.setAttribute('href', '#invite-soon');
+        el.setAttribute('href', '#invite');
         el.setAttribute('aria-disabled', 'true');
         el.setAttribute('data-pending', 'true');
         el.setAttribute('title', '초대 링크는 곧 이 페이지에 열립니다');
