@@ -6,5 +6,5 @@
  *   INVITE_URL = "https://..." → 모든 버튼이 그 링크로 연결됩니다.
  */
 window.PICKLE_SITE_CONFIG = {
-  INVITE_URL: "",
+  INVITE_URL: "https://pickle.com/i/JTQN3WGWMR3H",
 };
