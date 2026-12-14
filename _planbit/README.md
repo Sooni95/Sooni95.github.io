@@ -16,7 +16,7 @@ python3 _planbit/build.py --check  # 바뀔 파일만 확인
   - `planbit/index.html`, `planbit/ja/index.html`
   - `planbit/posts/*.html`, `planbit/ja/posts/*.html`
   - `planbit/llms.txt`, `planbit/sitemap.xml`
-  - 도메인 맨 위 `sitemap.xml` 안의 플랜빗 주소 (다른 주소는 건드리지 않는다)
+  - 도메인 맨 위 `sitemap.xml` 안의 플랜빗 주소, 맨 위 `llms.txt`의 "플랜빗 (Planbit) 상세" 아래 부분 (나머지는 건드리지 않는다)
 - 디자인: `planbit/assets/site.css`. 예전 `planbit/styles.css`는 쓰지 않지만 지우지 않았다.
 
 ## 새 글 올리기

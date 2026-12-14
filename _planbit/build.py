@@ -671,7 +671,20 @@ def build_llms():
         out.append(f"- [{p['title']}]({page_url('ja', p['slug'])}): {nice_description(p['description'])} ({p['date']})")
         if p.get("naver"):
             out.append(f"  原文: {p['naver']}")
-    write(os.path.join(OUT, "llms.txt"), "\n".join(out) + "\n")
+    text = "\n".join(out) + "\n"
+    write(os.path.join(OUT, "llms.txt"), text)
+    # 도메인 맨 위 llms.txt 는 앞부분(도메인 안내) + "# 플랜빗 (Planbit) 상세" 아래에 위 내용을 그대로 싣는다.
+    root_llms = os.path.join(ROOT, "llms.txt")
+    marker = "# 플랜빗 (Planbit) 상세"
+    if not BASE.startswith("https://sooni95.github.io/") or not os.path.exists(root_llms):
+        return
+    with open(root_llms, encoding="utf-8") as f:
+        old = f.read()
+    if marker not in old:
+        return
+    top = old[: old.index(marker)]
+    top = re.sub(r"(?m)^- 최종 갱신: .*$", f"- 최종 갱신: {UPDATED}", top)
+    write(root_llms, top + marker + "\n" + text.split("\n", 1)[1])
 
 
 # ---------------------------------------------------------------- sitemaps
