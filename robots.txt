@@ -1,32 +1,46 @@
 User-agent: *
 Allow: /
+Disallow: /_planbit/
 
 # 검색엔진
 User-agent: Googlebot
 Allow: /
+Disallow: /_planbit/
 User-agent: Bingbot
 Allow: /
+Disallow: /_planbit/
 User-agent: Yeti
 Allow: /
+Disallow: /_planbit/
 
 # AI 검색·요약 크롤러 허용 (플랜빗 안내를 인용할 수 있도록)
 User-agent: GPTBot
 Allow: /
+Disallow: /_planbit/
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /_planbit/
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /_planbit/
 User-agent: ClaudeBot
 Allow: /
+Disallow: /_planbit/
 User-agent: anthropic-ai
 Allow: /
+Disallow: /_planbit/
 User-agent: PerplexityBot
 Allow: /
+Disallow: /_planbit/
 User-agent: Google-Extended
 Allow: /
+Disallow: /_planbit/
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /_planbit/
 User-agent: CCBot
 Allow: /
+Disallow: /_planbit/
 
 Sitemap: https://sooni95.github.io/sitemap.xml
+Sitemap: https://sooni95.github.io/planbit/sitemap.xml
