@@ -1,0 +1,57 @@
+# 플랜빗 사이트 원본과 빌드
+
+`/planbit/` 아래 페이지는 이 폴더의 원본으로 만든다. 페이지 HTML을 직접 고치지 말고 원본을 고친 뒤 빌드한다.
+
+```
+python3 _planbit/build.py          # 다시 만들기 (파이썬 3.8 이상, 설치할 것 없음)
+python3 _planbit/build.py --check  # 바뀔 파일만 확인
+```
+
+## 폴더
+
+- `content/site.json`: 사이트 주소(`base_url`), 카카오톡·네이버 주소, 메뉴, 첫 화면 문구, 서비스, 자주 묻는 질문, 글 묶음, 사업자 정보. 한국어(`ko`)와 일본어(`ja`)가 같이 있다.
+- `content/posts/<slug>.ko.html`, `<slug>.ja.html`: 글 본문. 맨 위 주석에 글 정보를 적는다.
+- `content/llms-head.md`: `planbit/llms.txt` 맨 윗부분.
+- `build.py`: 위 원본으로 아래 파일을 만든다.
+  - `planbit/index.html`, `planbit/ja/index.html`
+  - `planbit/posts/*.html`, `planbit/ja/posts/*.html`
+  - `planbit/llms.txt`, `planbit/sitemap.xml`
+  - 도메인 맨 위 `sitemap.xml` 안의 플랜빗 주소, 맨 위 `llms.txt`의 "플랜빗 (Planbit) 상세" 아래 부분 (나머지는 건드리지 않는다)
+- 디자인: `planbit/assets/site.css`. 예전 `planbit/styles.css`는 쓰지 않지만 지우지 않았다.
+
+## 새 글 올리기
+
+1. `content/posts/<slug>.ko.html`(와 일본어판 `<slug>.ja.html`)을 만든다. slug는 영문 소문자와 `-`만 쓴다.
+2. 맨 위에 아래 주석을 넣고, 그 아래에 본문 HTML을 넣는다. 이미지는 `planbit/images/`에 두고 한국어 글은 `../images/파일`, 일본어 글은 `../../images/파일`로 건다.
+
+```
+<!--
+title: 글 제목
+description: 검색 결과에 보일 1~3문장 요약 (문장으로 끝나게)
+category: 분류
+date: 2026-12-20
+modified: 2026-12-20
+tags: 태그1, 태그2, 태그3
+naver: https://blog.naver.com/planbit_kr/글번호
+related: 다른-slug, 다른-slug, 다른-slug
+-->
+<p class="lead">첫 문단</p>
+<h2>소제목</h2>
+<p>본문</p>
+```
+
+3. `content/site.json`의 `groups` 중 알맞은 묶음의 `posts`에 slug를 넣는다. 넣지 않아도 첫 화면 맨 위 "새 글"에 나온다.
+4. `python3 _planbit/build.py`를 실행하고, 바뀐 파일을 함께 커밋한다.
+
+본문에서 쓸 수 있는 모양: `p.lead`(첫 요약), `ul.checklist`(체크리스트), `ol`(순서), `div.table-wrap > table`(표), `figure`/`figure.card`(이미지), `p.cite`(출처), `p.cta-line`(상담 버튼, `{{kakao_label}}`이 버튼 글자로 바뀐다). 본문 맨 앞에 설명 없는 이미지가 2장 이상이면 카드뉴스 넘김으로 묶인다. 소제목(`h2`)이 3개 이상이면 목차가 자동으로 생긴다.
+
+## 매일 저녁 자동 업데이트
+
+자동 업데이트가 `/planbit/` 페이지를 예전 틀로 직접 써 넣으면 그 페이지만 예전 디자인으로 돌아간다. 새 디자인을 유지하려면 자동 업데이트는 위 "새 글 올리기" 1~4번만 하면 된다 (페이지, `llms.txt`, 사이트맵은 빌드가 만든다).
+
+## 도메인을 바꿀 때
+
+1. `content/site.json`의 `base_url`을 새 주소로 바꾼다 (예: `https://planbit.kr/`).
+2. 빌드하면 canonical, hreflang, 구조화 데이터, OG, `llms.txt`, `planbit/sitemap.xml`이 모두 새 주소로 바뀐다. 페이지 안의 링크는 상대 경로라 그대로 동작한다.
+3. 새 도메인의 맨 위에 `planbit/` 폴더 내용을 올리고, 그 도메인에 `robots.txt`(Sitemap 줄 포함)를 둔다.
+4. 예전 주소 페이지는 새 주소를 canonical로 가리키게 남겨 두거나, 새 주소로 넘기는 안내 페이지로 바꾼다.
