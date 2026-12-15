@@ -9,7 +9,7 @@
 - 플랜빗 전체 인덱스(AI용): https://sooni95.github.io/planbit/llms.txt
 - 피클 후기(루트): https://sooni95.github.io/
 - sitemap: https://sooni95.github.io/sitemap.xml
-- 최종 갱신: 2026-12-15
+- 최종 갱신: 2026-12-16
 
 
 # 플랜빗 (Planbit) 상세
@@ -28,7 +28,7 @@
 일본어: https://sooni95.github.io/planbit/ja/
 원문 블로그(NAVER): https://blog.naver.com/planbit_kr
 문의(카카오톡 오픈채팅): https://open.kakao.com/o/sRnVwW0i
-최종 갱신: 2026-12-15
+최종 갱신: 2026-12-16
 
 ## 무엇을 하는가
 
