@@ -82,6 +82,7 @@ a: 답 2
 - site.json의 base_url, indexnow_key 바꾸기
 - planbit/ 아래 32자리 이름의 .txt 파일(IndexNow 키) 지우기
 - site.json의 services 내용(서비스 페이지) 바꾸기. 바꿀 일이 있으면 보고만 한다.
+- 첫 화면 FAQ(lang.ko.faq, lang.ja.faq)의 순서를 바꾸거나 중간에 끼워 넣기. 새 FAQ는 맨 뒤에 붙인다. services의 faq_ref가 FAQ 번호(0부터)로 질문을 가리키기 때문에, 순서가 바뀌면 서비스 페이지에 엉뚱한 질문이 나온다.
 - 플랜빗 밖의 파일(피클 후기 페이지, posts/, assets/, README.md, robots.txt) 건드리기
 ```
 
