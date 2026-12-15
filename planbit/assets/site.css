@@ -271,6 +271,15 @@ p { margin: 0; }
 .svc-ico.sm { width: 30px; height: 30px; border-radius: 50%; margin: 0; }
 .svc-ico.sm .ico { width: 17px; height: 17px; }
 
+.host-card { display: grid; grid-template-columns: minmax(0, 200px) 1fr; gap: 22px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 20px; }
+.host-card .host-photo { margin: 0; }
+.host-photo img { width: 100%; height: auto; border-radius: var(--radius-s); }
+.host-name { font-size: 20px; font-weight: 700; margin: 0; }
+.host-role { color: var(--ink-2); margin: 2px 0 10px; }
+.host-text ul { margin: 0; padding-left: 1.1em; }
+.host-text li + li { margin-top: 6px; }
+@media (max-width: 560px) { .host-card { grid-template-columns: 1fr; } .host-photo { max-width: 260px; } }
+
 /* ---------- wide screens: TOC beside the text */
 @media (min-width: 1080px) {
   .article-grid { grid-template-columns: minmax(0, 720px) 260px; gap: 56px; }

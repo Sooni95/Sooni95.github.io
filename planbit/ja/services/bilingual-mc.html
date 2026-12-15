@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700&amp;display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=5b21e287">
+<link rel="stylesheet" href="../../assets/site.css?v=bcf798b9">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -43,9 +43,14 @@
    "name": "当日のバイリンガル進行",
    "serviceType": "예식 당일 이중언어 진행",
    "description": "ひとりが韓国語と日本語で進行するので、二つの言語の台本がずれず、両方のゲストが同じ瞬間に笑えます。司会と通訳を別々に頼むより準備と費用が抑えられ、両家のご家族には付き添いの通訳がつきます。",
-   "provider": {
-    "@id": "https://sooni95.github.io/planbit/#organization"
-   },
+   "provider": [
+    {
+     "@id": "https://sooni95.github.io/planbit/#organization"
+    },
+    {
+     "@id": "https://sooni95.github.io/planbit/#founder"
+    }
+   ],
    "areaServed": {
     "@type": "Country",
     "name": "韓国"
@@ -87,7 +92,21 @@
    "taxID": "385-51-00752",
    "founder": {
     "@type": "Person",
-    "name": "김수훈"
+    "@id": "https://sooni95.github.io/planbit/#founder",
+    "name": "김수훈",
+    "alternateName": [
+     "キム・スフン",
+     "Kim Su-hun"
+    ],
+    "jobTitle": "플랜빗 대표, 한국어·일본어 이중언어 결혼식 사회자",
+    "knowsLanguage": [
+     "ko",
+     "ja"
+    ],
+    "image": "https://sooni95.github.io/planbit/images/profile-couple.jpg",
+    "sameAs": [
+     "https://blog.naver.com/planbit_kr"
+    ]
    },
    "description": "한일 커플 결혼식·가족 지원 서비스. 한국어·일본어 이중언어 사회, 양가 가족 통역, 방문 가족 체류 지원, 혼인신고·F-6 결혼비자 준비 안내.",
    "areaServed": [
@@ -165,6 +184,14 @@
     },
     {
      "@type": "Question",
+     "name": "司会は誰が担当しますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "プランビット代表のキム・スフンが自ら進行します。韓国語が母語で日本語も不自由なく話せ、日本人の配偶者と韓日の結婚式を挙げた経験があります。進行の仕方はお二人と事前に相談して決めます。"
+     }
+    },
+    {
+     "@type": "Question",
      "name": "バイリンガル司会を頼むには、何を用意すればいいですか？",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -206,13 +233,24 @@
       <h2 id="svc-incl">お手伝いすること</h2>
       <ul class="checklist"><li>二言語で書いた式次第ひとつで事前準備</li><li>両家の呼び方と発音、避けたい話題の確認</li><li>開式前の案内から閉式後の移動案内まで二言語で進行</li><li>両家のご家族への付き添い通訳</li></ul>
     </section>
+    <section class="svc-host" aria-labelledby="svc-host">
+      <h2 id="svc-host">司会者紹介</h2>
+      <div class="host-card">
+        <figure class="host-photo"><img src="../../images/profile-couple.jpg" alt="プランビット代表キム・スフンと日本人の配偶者の実際のウェディング写真" width="477" height="372" loading="lazy" decoding="async"></figure>
+        <div class="host-text">
+          <p class="host-name">キム・スフン（김수훈）</p>
+          <p class="host-role">プランビット代表 · 韓国語・日本語のバイリンガル司会</p>
+          <ul><li>韓国語が母語で、日本語も不自由なく話せます。一人が二つの言葉で進行するので、通訳を待つ間が生まれません。</li><li>日本人の配偶者とプサンのホテルで1部・2部に分けた韓日の結婚式を自分たちで準備し、挙げました。両家がどこで戸惑うかを経験から知っています。</li><li>式次第、二つの言葉の順番と割合、話し方やユーモアの加減は、お二人と事前に相談して決めます。</li></ul>
+        </div>
+      </div>
+    </section>
     <section aria-labelledby="svc-steps">
       <h2 id="svc-steps">ご相談の流れ</h2>
       <ol class="steps"><li>式の日付・場所・ゲストのおおよその人数をお知らせください。</li><li>可能な範囲と必要な準備をまとめてご案内します。</li><li>両家のご家族構成やご年齢、触れないほうがよい話題もお伺いします。</li><li>進行表とスケジュールを二言語でご用意します。</li></ol>
     </section>
     <section class="post-qa" id="qa" aria-labelledby="svc-qa">
       <h2 id="svc-qa">よくあるご質問</h2>
-      <div class="qa"><h3>韓日の結婚式で、司会と通訳は別々に頼むべきですか？</h3><p>一人が韓国語と日本語を一緒に進行すると、費用も準備も減り、言葉と笑いのタイミングがずれません。司会が言葉を投げて通訳がそれを伝えると、日本のゲストは一拍遅れて笑い、その間に韓国のゲストは次の場面へ進んでしまいます。プランビットは二言語で書いた進行表を一枚用意して一人で進行し、ゲストが多い場合や別途のご案内が必要な場面では通訳をもう一人お付けします。</p></div><div class="qa"><h3>日本語で相談できますか？</h3><p>できます。ご相談、進行表、ご案内文を韓国語と日本語の二通りでご用意します。日本人の配偶者や日本のご家族と直接お話しできる形でご相談を承ります。</p></div><div class="qa"><h3>バイリンガル司会を頼むには、何を用意すればいいですか？</h3><p>二言語で書いた式次第、家族の呼び方と発音のメモ、スピーチをする方の名前と肩書き、音楽・照明の合図3つがあれば大丈夫です。</p></div>
+      <div class="qa"><h3>韓日の結婚式で、司会と通訳は別々に頼むべきですか？</h3><p>一人が韓国語と日本語を一緒に進行すると、費用も準備も減り、言葉と笑いのタイミングがずれません。司会が言葉を投げて通訳がそれを伝えると、日本のゲストは一拍遅れて笑い、その間に韓国のゲストは次の場面へ進んでしまいます。プランビットは二言語で書いた進行表を一枚用意して一人で進行し、ゲストが多い場合や別途のご案内が必要な場面では通訳をもう一人お付けします。</p></div><div class="qa"><h3>日本語で相談できますか？</h3><p>できます。ご相談、進行表、ご案内文を韓国語と日本語の二通りでご用意します。日本人の配偶者や日本のご家族と直接お話しできる形でご相談を承ります。</p></div><div class="qa"><h3>司会は誰が担当しますか？</h3><p>プランビット代表のキム・スフンが自ら進行します。韓国語が母語で日本語も不自由なく話せ、日本人の配偶者と韓日の結婚式を挙げた経験があります。進行の仕方はお二人と事前に相談して決めます。</p></div><div class="qa"><h3>バイリンガル司会を頼むには、何を用意すればいいですか？</h3><p>二言語で書いた式次第、家族の呼び方と発音のメモ、スピーチをする方の名前と肩書き、音楽・照明の合図3つがあれば大丈夫です。</p></div>
     </section>
   </div>
   <section class="related" aria-labelledby="svc-posts">
