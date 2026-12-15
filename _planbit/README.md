@@ -34,6 +34,9 @@ modified: 2026-12-20
 tags: 태그1, 태그2, 태그3
 naver: https://blog.naver.com/planbit_kr/글번호
 related: 다른-slug, 다른-slug, 다른-slug
+summary: 핵심 요약 한 문장 (3줄)
+q: 독자가 물을 만한 질문 (2~3쌍)
+a: 첫 문장에 결론이 오는 답
 -->
 <p class="lead">첫 문단</p>
 <h2>소제목</h2>
@@ -42,6 +45,17 @@ related: 다른-slug, 다른-slug, 다른-slug
 
 3. `content/site.json`의 `groups` 중 알맞은 묶음의 `posts`에 slug를 넣는다. 넣지 않아도 첫 화면 맨 위 "새 글"에 나온다.
 4. `python3 _planbit/build.py`를 실행하고, 바뀐 파일을 함께 커밋한다.
+5. main에 올린 뒤 `python3 _planbit/build.py --ping HEAD~1`로 바뀐 페이지를 IndexNow(Bing, 네이버 등)에 알린다. 보내지 않고 목록만 보려면 `--ping-dry HEAD~1`.
+
+`summary:`는 글 위 "핵심 요약" 상자와 Article의 abstract, `llms.txt`의 요약 줄이 된다. `q:`/`a:`는 글 끝 "이 글의 질문과 답"과 FAQPage 구조화 데이터, `llms.txt`의 Q/A 줄이 된다. AI 검색이 그대로 인용하는 부분이라 본문에 있는 사실만 쓴다.
+
+## 서비스 페이지
+
+`content/site.json`의 `lang.<ko|ja>.services` 항목마다 `planbit/services/<slug>.html`과 `planbit/ja/services/<slug>.html`이 만들어진다. 항목의 `lead`(한 줄 소개), `includes`(하는 일), `qa`(이 서비스만의 질문), `faq_ref`(첫 화면 FAQ 중 함께 보일 번호), `posts`(관련 글 slug)를 고치면 된다. 상담 순서는 `process`에 있다. 가격이나 실적처럼 확인이 필요한 내용은 사실이 확인된 뒤에만 넣는다.
+
+## IndexNow 키
+
+`site.json`의 `indexnow_key`와 `planbit/<키>.txt`는 한 쌍이다. 빌드가 키 파일을 만든다. 둘 다 바꾸거나 지우지 않는다.
 
 본문에서 쓸 수 있는 모양: `p.lead`(첫 요약), `ul.checklist`(체크리스트), `ol`(순서), `div.table-wrap > table`(표), `figure`/`figure.card`(이미지), `p.cite`(출처), `p.cta-line`(상담 버튼, `{{kakao_label}}`이 버튼 글자로 바뀐다). 본문 맨 앞에 설명 없는 이미지가 2장 이상이면 카드뉴스 넘김으로 묶인다. 소제목(`h2`)이 3개 이상이면 목차가 자동으로 생긴다.
 

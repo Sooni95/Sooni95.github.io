@@ -26,7 +26,20 @@ modified: 처음엔 date와 같게
 tags: 태그1, 태그2, 태그3 (쉼표로 구분)
 naver: 네이버 원문 주소
 related: 관련 글 slug 3개 (쉼표로 구분, 이미 있는 글 중에서)
+summary: 핵심 요약 1 (본문에 있는 사실만, 한 문장)
+summary: 핵심 요약 2
+summary: 핵심 요약 3
+q: 독자가 실제로 물을 만한 질문 1
+a: 그 답 (본문 내용 그대로, 1~2문장)
+q: 질문 2
+a: 답 2
 -->
+
+   summary와 q/a 작성 규칙 (AI 검색이 이 부분을 그대로 인용한다):
+   - summary는 3줄, q/a는 2~3쌍 쓴다. 일본어판은 일본어로 따로 쓴다.
+   - 본문에 없는 숫자, 가격, 기간, 약속을 새로 만들지 않는다.
+   - 질문은 검색창에 칠 법한 말로 쓴다. 예: "혼인신고와 비자 중 무엇을 먼저 하나요?"
+   - 답은 질문만 읽고도 이해되게, 첫 문장에 결론을 쓴다.
 
    본문 작성 규칙:
    - 이미지는 planbit/images/ 에 저장한다. 한국어 글은 src="../images/파일명", 일본어 글은 src="../../images/파일명".
@@ -58,10 +71,18 @@ related: 관련 글 slug 3개 (쉼표로 구분, 이미 있는 글 중에서)
    _planbit/content/ (새 글 파일, site.json), planbit/ (새 이미지와 빌드 결과), sitemap.xml, llms.txt
    커밋 메시지: "플랜빗 사이트: 새 글 <한국어 제목>"
 
+7. main에 올린 뒤 검색엔진에 새 글을 알린다.
+   python3 _planbit/build.py --ping HEAD~1
+   방금 커밋에서 바뀐 플랜빗 페이지 주소를 IndexNow로 보낸다 (Bing, 네이버 등이 함께 받는다).
+   "IndexNow 응답 200" 또는 "202"면 끝이다. 다른 숫자나 오류가 나와도 커밋은 되돌리지 말고 그 내용을 보고한다.
+
 하지 말 것:
 - planbit/ 아래 HTML, planbit/styles.css, planbit/assets/site.css를 직접 고치기
 - 기존 글의 slug(주소) 바꾸기
-- site.json의 base_url 바꾸기
+- site.json의 base_url, indexnow_key 바꾸기
+- planbit/ 아래 32자리 이름의 .txt 파일(IndexNow 키) 지우기
+- site.json의 services 내용(서비스 페이지) 바꾸기. 바꿀 일이 있으면 보고만 한다.
+- 첫 화면 FAQ(lang.ko.faq, lang.ja.faq)의 순서를 바꾸거나 중간에 끼워 넣기. 새 FAQ는 맨 뒤에 붙인다. services의 faq_ref가 FAQ 번호(0부터)로 질문을 가리키기 때문에, 순서가 바뀌면 서비스 페이지에 엉뚱한 질문이 나온다.
 - 플랜빗 밖의 파일(피클 후기 페이지, posts/, assets/, README.md, robots.txt) 건드리기
 ```
 
