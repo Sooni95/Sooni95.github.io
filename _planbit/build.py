@@ -3,6 +3,8 @@
 
   python3 _planbit/build.py          # planbit/ 아래 페이지, llms.txt, 사이트맵을 다시 만든다
   python3 _planbit/build.py --check  # 파일은 쓰지 않고 바뀔 파일만 알려 준다
+  python3 _planbit/build.py --ping HEAD~1      # 그 커밋 뒤로 바뀐 플랜빗 페이지 주소를 IndexNow(Bing·네이버 등)에 알린다
+  python3 _planbit/build.py --ping-dry HEAD~1  # 보낼 주소만 보여 주고 보내지 않는다
 
 원본은 _planbit/content/ 에 있다.
   site.json            사이트 공통 문구, 서비스, FAQ, 글 묶음, 주소(base_url)
@@ -139,15 +141,29 @@ def page_url(lang, slug=None):
     return f"{BASE}{prefix}posts/{slug}.html"
 
 
+def svc_url(lang, slug):
+    prefix = "" if lang == "ko" else "ja/"
+    return f"{BASE}{prefix}services/{slug}.html"
+
+
 def load_post(path):
     with open(path, encoding="utf-8") as f:
         raw = f.read()
     m = re.match(r"\s*<!--(.*?)-->\s*", raw, re.S)
-    meta = {}
+    meta = {"summary": [], "qa": []}
     for line in m.group(1).strip().splitlines():
         if ":" in line:
             k, v = line.split(":", 1)
-            meta[k.strip()] = v.strip()
+            k, v = k.strip(), v.strip()
+            if k == "summary":          # 여러 줄: 글 머리 핵심 요약
+                meta["summary"].append(v)
+            elif k == "q":              # q:/a: 짝: 글 끝 질문과 답
+                meta["qa"].append([v, ""])
+            elif k == "a" and meta["qa"]:
+                meta["qa"][-1][1] = v
+            else:
+                meta[k] = v
+    meta["qa"] = [(q, a) for q, a in meta["qa"] if q and a]
     meta["body"] = raw[m.end():].strip()
     meta["tags"] = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
     meta["related"] = [t.strip() for t in meta.get("related", "").split(",") if t.strip()]
@@ -344,6 +360,8 @@ def build_home(lang):
                 "position": i + 1,
                 "item": {
                     "@type": "Service",
+                    "@id": svc_url(lang, s["slug"]) + "#service",
+                    "url": svc_url(lang, s["slug"]),
                     "name": s["name"],
                     "description": s["desc"],
                     "provider": {"@id": ORG_ID},
@@ -383,8 +401,9 @@ def build_home(lang):
     services = "".join(
         f"""<article class="svc">
   <span class="svc-ico">{icon(s['icon'])}</span>
-  <h3>{esc(s['name'])}</h3>
+  <h3><a href="services/{s['slug']}.html">{esc(s['name'])}</a></h3>
   <p>{esc(s['desc'])}</p>
+  <p class="svc-more"><a href="services/{s['slug']}.html" aria-hidden="true" tabindex="-1">{esc(L['svc_more'])}{icon('arrow')}</a></p>
 </article>"""
         for s in L["services"]
     )
@@ -560,6 +579,8 @@ def build_post(p):
         "image": imgs + [BASE + SITE["og_image"]],
         "wordCount": words,
     }
+    if p["summary"]:
+        posting["abstract"] = " ".join(p["summary"])
     if p.get("naver"):
         posting["isBasedOn"] = p["naver"]
         posting["sameAs"] = p["naver"]
@@ -574,6 +595,10 @@ def build_post(p):
             {"@type": "ListItem", "position": 2, "name": L["blog_name"], "item": page_url(lang) + "#posts"},
             {"@type": "ListItem", "position": 3, "name": title, "item": url}]},
     ]
+    if p["qa"]:
+        graph.append({"@type": "FAQPage", "@id": url + "#qa", "inLanguage": lang, "isPartOf": {"@id": article_id},
+                      "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                     for q, a in p["qa"]]})
     extra = (f'<meta property="article:published_time" content="{p["date"]}">\n'
              f'<meta property="article:modified_time" content="{p["modified"]}">\n'
              f'<meta property="article:section" content="{esc(p.get("category", ""))}">\n')
@@ -603,6 +628,20 @@ def build_post(p):
   <div class="post-grid">{''.join(post_card(r, rel, '', 'h3') for r in related)}</div>
   <p class="all-link"><a class="btn ghost" href="{home}#posts">{esc(L['all_posts'])}{icon('arrow')}</a></p>
 </section>"""
+    key_html = ""
+    if p["summary"]:
+        lis = "".join(f"<li>{esc(t)}</li>" for t in p["summary"])
+        key_html = f"""<section class="key-points" aria-label="{esc(L['summary_title'])}">
+      <p class="key-title">{esc(L['summary_title'])}</p>
+      <ul>{lis}</ul>
+    </section>"""
+    qa_html = ""
+    if p["qa"]:
+        items = "".join(f'<div class="qa"><h3>{esc(q)}</h3><p>{esc(a)}</p></div>' for q, a in p["qa"])
+        qa_html = f"""<section class="post-qa" id="qa" aria-labelledby="qa-title">
+  <h2 id="qa-title">{esc(L['post_qa_title'])}</h2>
+  {items}
+</section>"""
     source = ""
     if p.get("naver"):
         source = f'<p class="source">{esc(L["source_label"])} <a href="{esc(p["naver"])}" target="_blank" rel="noopener">{esc(p["naver"])}</a></p>'
@@ -625,10 +664,12 @@ def build_post(p):
       {pair}
     </header>
     {gal}
+    {key_html}
     <div class="article-grid">
       {('<aside class="toc-wrap">' + toc_html + '</aside>') if toc_html else ''}
       <div class="article-body">
 {body}
+{qa_html}
       </div>
     </div>
     <footer class="article-foot">
@@ -649,6 +690,100 @@ def build_post(p):
     write(out, page)
 
 
+# ---------------------------------------------------------------- services
+def build_service(lang, i):
+    L = SITE["lang"][lang]
+    sv = L["services"][i]
+    slug = sv["slug"]
+    other = "ja" if lang == "ko" else "ko"
+    rel = "../" if lang == "ko" else "../../"
+    home = "../"
+    url = svc_url(lang, slug)
+    alt_urls = [("ko", svc_url("ko", slug)), ("ja", svc_url("ja", slug)), ("x-default", svc_url("ko", slug))]
+    alt_href = f"../ja/services/{slug}.html" if lang == "ko" else f"../../services/{slug}.html"
+    title = f"{sv['name']} | {L['brand']}"
+    desc = nice_description(sv["lead"])
+    qa = [(L["faq"][k]["q"], L["faq"][k]["a"]) for k in sv.get("faq_ref", [])] + [tuple(x) for x in sv.get("qa", [])]
+    posts = [POSTS[lang][x] for x in sv.get("posts", []) if x in POSTS[lang]]
+
+    graph = [
+        {"@type": "Service", "@id": url + "#service", "url": url, "name": sv["name"],
+         "serviceType": sv.get("service_type", sv["name"]), "description": sv["lead"],
+         "provider": {"@id": ORG_ID},
+         "areaServed": {"@type": "Country", "name": "대한민국" if lang == "ko" else "韓国"},
+         "subjectOf": [{"@id": page_url(lang, x["slug"]) + "#article"} for x in posts]},
+        {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc,
+         "inLanguage": lang, "isPartOf": {"@id": BASE + "#website"}, "mainEntity": {"@id": url + "#service"},
+         "dateModified": UPDATED},
+        ORG,
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": L["crumb_home"], "item": page_url(lang)},
+            {"@type": "ListItem", "position": 2, "name": L["crumb_services"], "item": page_url(lang) + "#services"},
+            {"@type": "ListItem", "position": 3, "name": sv["name"], "item": url}]},
+    ]
+    if qa:
+        graph.append({"@type": "FAQPage", "@id": url + "#qa", "inLanguage": lang, "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
+
+    incl = "".join(f"<li>{esc(t)}</li>" for t in sv["includes"])
+    steps = "".join(f"<li>{esc(t)}</li>" for t in L["process"])
+    qa_html = "".join(f'<div class="qa"><h3>{esc(q)}</h3><p>{esc(a)}</p></div>' for q, a in qa)
+    post_html = ""
+    if posts:
+        post_html = f"""<section class="related" aria-labelledby="svc-posts">
+    <h2 id="svc-posts">{esc(L['svc_posts_title'])}</h2>
+    <div class="post-grid">{''.join(post_card(x, rel, '../posts/', 'h3') for x in posts)}</div>
+  </section>"""
+    others = "".join(
+        f'<li><a href="{o["slug"]}.html"><span class="svc-ico sm">{icon(o["icon"])}</span>{esc(o["name"])}</a></li>'
+        for o in L["services"] if o["slug"] != slug)
+
+    body_html = f"""
+<body class="service lang-{lang}">
+{header(lang, home, alt_href)}
+<main id="main" class="wrap svc-page">
+  <nav class="crumbs" aria-label="breadcrumb"><ol>
+    <li><a href="{home}">{esc(L['crumb_home'])}</a></li>
+    <li><a href="{home}#services">{esc(L['crumb_services'])}</a></li>
+    <li aria-current="page">{esc(sv['name'])}</li>
+  </ol></nav>
+  <header class="svc-head">
+    <span class="svc-ico">{icon(sv['icon'])}</span>
+    <h1>{esc(sv['name'])}</h1>
+    <p class="svc-lead">{esc(sv['lead'])}</p>
+    <a class="btn primary" href="{KAKAO}" target="_blank" rel="noopener">{icon('kakao')}{esc(L['kakao_label'])}</a>
+  </header>
+  <div class="article-body svc-body">
+    <section aria-labelledby="svc-incl">
+      <h2 id="svc-incl">{esc(L['svc_includes_title'])}</h2>
+      <ul class="checklist">{incl}</ul>
+    </section>
+    <section aria-labelledby="svc-steps">
+      <h2 id="svc-steps">{esc(L['process_title'])}</h2>
+      <ol class="steps">{steps}</ol>
+    </section>
+    <section class="post-qa" id="qa" aria-labelledby="svc-qa">
+      <h2 id="svc-qa">{esc(L['svc_qa_title'])}</h2>
+      {qa_html}
+    </section>
+  </div>
+  {post_html}
+  <div class="cta-box">
+    <p class="cta-box-title">{esc(L['home_cta_title'])}</p>
+    <p>{esc(L['contact_text'])}</p>
+    <a class="btn primary" href="{KAKAO}" target="_blank" rel="noopener">{icon('kakao')}{esc(L['kakao_label'])}</a>
+  </div>
+  <nav class="svc-others" aria-label="{esc(L['other_services'])}">
+    <p class="key-title">{esc(L['other_services'])}</p>
+    <ul>{others}</ul>
+  </nav>
+</main>
+{footer(lang)}"""
+    page = head(lang, title=title, description=desc, url=url, alt_urls=alt_urls, og_type="website",
+                rel=rel, graph=graph) + body_html
+    write(os.path.join(OUT, "services" if lang == "ko" else "ja/services", f"{slug}.html"), page)
+
+
 # ---------------------------------------------------------------- llms.txt
 def build_llms():
     ko, ja = SITE["lang"]["ko"], SITE["lang"]["ja"]
@@ -656,19 +791,24 @@ def build_llms():
         headtxt = f.read().replace("{base}", BASE).replace("{updated}", UPDATED).replace("{kakao}", KAKAO).replace("{naver}", NAVER)
     out = [headtxt.rstrip("\n"), "", "## 서비스", ""]
     for i, (s, sj) in enumerate(zip(ko["services"], ja["services"]), 1):
-        out.append(f"{i}. {s['name']}: {s['desc']}")
-        out.append(f"   {sj['name']}")
+        out.append(f"{i}. [{s['name']}]({svc_url('ko', s['slug'])}): {s['lead']}")
+        out += [f"   - {t}" for t in s["includes"]]
+        out.append(f"   [{sj['name']}]({svc_url('ja', sj['slug'])})")
     out += ["", "## 자주 묻는 질문", ""]
     for q in ko["faq"] + ja["faq"]:
         out += [f"Q. {q['q']}", f"A. {q['a']}", ""]
     out += ["## 글 목록 (한국어)", ""]
     for p in sorted_posts("ko"):
         out.append(f"- [{p['title']}]({page_url('ko', p['slug'])}): {nice_description(p['description'])} ({p['date']})")
+        out += [f"  요약: {t}" for t in p["summary"]]
+        out += [f"  Q. {q} A. {a}" for q, a in p["qa"]]
         if p.get("naver"):
             out.append(f"  원문: {p['naver']}")
     out += ["", "## 記事一覧 (日本語)", ""]
     for p in sorted_posts("ja"):
         out.append(f"- [{p['title']}]({page_url('ja', p['slug'])}): {nice_description(p['description'])} ({p['date']})")
+        out += [f"  要点: {t}" for t in p["summary"]]
+        out += [f"  Q. {q} A. {a}" for q, a in p["qa"]]
         if p.get("naver"):
             out.append(f"  原文: {p['naver']}")
     text = "\n".join(out) + "\n"
@@ -699,6 +839,10 @@ def planbit_url_blocks():
     home_alts = [("ko", page_url("ko")), ("ja", page_url("ja")), ("x-default", page_url("ko"))]
     for lang in LANGS:
         blocks.append(url_block(page_url(lang), home_alts, UPDATED, "daily", "0.9"))
+    for sv in SITE["lang"]["ko"]["services"]:
+        alts = [("ko", svc_url("ko", sv["slug"])), ("ja", svc_url("ja", sv["slug"])), ("x-default", svc_url("ko", sv["slug"]))]
+        for lang in LANGS:
+            blocks.append(url_block(svc_url(lang, sv["slug"]), alts, UPDATED, "monthly", "0.8"))
     ko = sorted(POSTS["ko"].values(), key=lambda p: (p["date"], p["slug"]), reverse=True)
     slugs = [p["slug"] for p in ko] + [s for s in POSTS["ja"] if s not in POSTS["ko"]]
     for slug in slugs:
@@ -733,11 +877,70 @@ def build_sitemaps():
     write(root_map, new)
 
 
+# ---------------------------------------------------------------- IndexNow
+def build_indexnow_key():
+    key = SITE.get("indexnow_key")
+    if key:
+        write(os.path.join(OUT, f"{key}.txt"), key)
+
+
+def changed_urls(rev):
+    """rev 커밋 뒤로 바뀐 planbit/ 아래 HTML 을 사이트 주소로 바꾼다."""
+    import subprocess
+    out = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", rev, "HEAD", "--", "planbit/"],
+                         capture_output=True, text=True, check=True).stdout.split()
+    urls = []
+    for f in out:
+        if not f.endswith(".html") or not os.path.exists(os.path.join(ROOT, f)):
+            continue
+        path = f[len("planbit/"):]
+        if path.endswith("index.html"):
+            path = path[: -len("index.html")]
+        urls.append(BASE + path)
+    return urls
+
+
+def ping(rev, dry):
+    import urllib.request
+    from urllib.parse import urlparse
+    key = SITE.get("indexnow_key")
+    if not key:
+        print("site.json 에 indexnow_key 가 없어 알리지 않음")
+        return
+    urls = changed_urls(rev)
+    if not urls:
+        print("알릴 페이지 없음")
+        return
+    payload = {"host": urlparse(BASE).netloc, "key": key, "keyLocation": f"{BASE}{key}.txt", "urlList": urls}
+    print(f"알릴 주소 {len(urls)}개")
+    for u in urls:
+        print("  " + u)
+    if dry:
+        return
+    req = urllib.request.Request("https://api.indexnow.org/indexnow", data=json.dumps(payload).encode("utf-8"),
+                                 headers={"Content-Type": "application/json; charset=utf-8"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            print(f"IndexNow 응답 {r.status} (200·202 이면 접수됨)")
+    except Exception as e:  # 알림이 실패해도 사이트에는 영향이 없다
+        print(f"IndexNow 알림 실패: {e}")
+
+
+for flag in ("--ping", "--ping-dry"):
+    if flag in sys.argv:
+        i = sys.argv.index(flag)
+        ping(sys.argv[i + 1] if len(sys.argv) > i + 1 else "HEAD~1", flag == "--ping-dry")
+        sys.exit(0)
+
+
 # ---------------------------------------------------------------- main
+build_indexnow_key()
 for lang in LANGS:
     build_home(lang)
     for p in POSTS[lang].values():
         build_post(p)
+    for i in range(len(SITE["lang"][lang]["services"])):
+        build_service(lang, i)
 build_llms()
 build_sitemaps()
 
