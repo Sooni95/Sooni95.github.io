@@ -325,7 +325,9 @@ def post_card(p, root, href_prefix, heading="h4"):
     thumb = first_image(p["body"])
     th = ""
     if thumb:
-        th = f'<div class="pc-thumb">{img_tag(root, thumb, "")}</div>'
+        # 목록 썸네일도 빈 alt 를 두지 않는다. 글 제목을 넣어 무엇을 누르는 이미지인지 남긴다.
+        alt = SITE["lang"][p["lang"]].get("thumb_alt", "{title}").format(title=clean_title(p["title"]))
+        th = f'<div class="pc-thumb">{img_tag(root, thumb, alt)}</div>'
     return f"""<article class="post-card">
   <a href="{href}">
     {th}
