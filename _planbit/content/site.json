@@ -4,7 +4,7 @@
   "naver": "https://blog.naver.com/planbit_kr",
   "og_image": "images/og.png",
   "theme_color": "#a8574f",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "org": {
     "@type": "Organization",
     "@id": "{base}#organization",
@@ -232,6 +232,7 @@
           "title": "기본 가이드",
           "desc": "처음 준비하는 분이 먼저 읽으면 좋은 안내입니다.",
           "posts": [
+            "f6-visa-income-requirement",
             "introduce-planbit",
             "bilingual-mc-vs-interpreter",
             "korea-japan-wedding-culture",
@@ -551,6 +552,7 @@
           "title": "基本ガイド",
           "desc": "初めて準備する方が先に読むとよいご案内です。",
           "posts": [
+            "f6-visa-income-requirement",
             "introduce-planbit",
             "bilingual-mc-vs-interpreter",
             "korea-japan-wedding-culture",
