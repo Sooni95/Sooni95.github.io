@@ -711,7 +711,7 @@ def build_service(lang, i):
     graph = [
         {"@type": "Service", "@id": url + "#service", "url": url, "name": sv["name"],
          "serviceType": sv.get("service_type", sv["name"]), "description": sv["lead"],
-         "provider": {"@id": ORG_ID},
+         "provider": [{"@id": ORG_ID}] + ([{"@id": BASE + "#founder"}] if sv.get("host") else []),
          "areaServed": {"@type": "Country", "name": "대한민국" if lang == "ko" else "韓国"},
          "subjectOf": [{"@id": page_url(lang, x["slug"]) + "#article"} for x in posts]},
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc,
@@ -728,6 +728,21 @@ def build_service(lang, i):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
 
     incl = "".join(f"<li>{esc(t)}</li>" for t in sv["includes"])
+    host_html = ""
+    h = sv.get("host")
+    if h:
+        pts = "".join(f"<li>{esc(t)}</li>" for t in h["points"])
+        host_html = f"""<section class="svc-host" aria-labelledby="svc-host">
+      <h2 id="svc-host">{esc(h['title'])}</h2>
+      <div class="host-card">
+        <figure class="host-photo">{img_tag(rel, h['photo'], h['photo_alt'])}</figure>
+        <div class="host-text">
+          <p class="host-name">{esc(h['name'])}</p>
+          <p class="host-role">{esc(h['role'])}</p>
+          <ul>{pts}</ul>
+        </div>
+      </div>
+    </section>"""
     steps = "".join(f"<li>{esc(t)}</li>" for t in L["process"])
     qa_html = "".join(f'<div class="qa"><h3>{esc(q)}</h3><p>{esc(a)}</p></div>' for q, a in qa)
     post_html = ""
@@ -760,6 +775,7 @@ def build_service(lang, i):
       <h2 id="svc-incl">{esc(L['svc_includes_title'])}</h2>
       <ul class="checklist">{incl}</ul>
     </section>
+    {host_html}
     <section aria-labelledby="svc-steps">
       <h2 id="svc-steps">{esc(L['process_title'])}</h2>
       <ol class="steps">{steps}</ol>
@@ -795,6 +811,8 @@ def build_llms():
     for i, (s, sj) in enumerate(zip(ko["services"], ja["services"]), 1):
         out.append(f"{i}. [{s['name']}]({svc_url('ko', s['slug'])}): {s['lead']}")
         out += [f"   - {t}" for t in s["includes"]]
+        if s.get("host"):
+            out.append(f"   - 사회자: {s['host']['name']} ({s['host']['role']}). " + " ".join(s["host"]["points"]))
         out.append(f"   [{sj['name']}]({svc_url('ja', sj['slug'])})")
     out += ["", "## 자주 묻는 질문", ""]
     for q in ko["faq"] + ja["faq"]:
