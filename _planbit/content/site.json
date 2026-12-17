@@ -4,7 +4,7 @@
   "naver": "https://blog.naver.com/planbit_kr",
   "og_image": "images/og.png",
   "theme_color": "#a8574f",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "org": {
     "@type": "Organization",
     "@id": "{base}#organization",
@@ -252,6 +252,7 @@
           "title": "실전 기록",
           "desc": "실제로 준비하고 겪은 과정을 그대로 정리했습니다.",
           "posts": [
+            "japanese-bride-honest-review",
             "f6-visa-100-page-proof",
             "mc-interpreter-timing",
             "japanese-parents-busan-2-3-days",
@@ -588,6 +589,7 @@
           "title": "実際の記録",
           "desc": "実際に準備し、経験したことをそのまままとめました。",
           "posts": [
+            "japanese-bride-honest-review",
             "f6-visa-100-page-proof",
             "mc-interpreter-timing",
             "japanese-parents-busan-2-3-days",
