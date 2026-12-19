@@ -4,7 +4,7 @@
   "naver": "https://blog.naver.com/planbit_kr",
   "og_image": "images/og.png",
   "theme_color": "#a8574f",
-  "updated": "2026-12-17",
+  "updated": "2026-12-19",
   "org": {
     "@type": "Organization",
     "@id": "{base}#organization",
@@ -252,6 +252,7 @@
           "title": "실전 기록",
           "desc": "실제로 준비하고 겪은 과정을 그대로 정리했습니다.",
           "posts": [
+            "japanese-parent-meeting-interpreter",
             "japanese-bride-honest-review",
             "f6-visa-100-page-proof",
             "mc-interpreter-timing",
@@ -263,6 +264,7 @@
           "title": "기본 가이드",
           "desc": "처음 준비하는 분이 먼저 읽으면 좋은 안내입니다.",
           "posts": [
+            "korea-japan-wedding-gifts-qa",
             "f6-visa-income-requirement",
             "introduce-planbit",
             "bilingual-mc-vs-interpreter",
@@ -589,6 +591,7 @@
           "title": "実際の記録",
           "desc": "実際に準備し、経験したことをそのまままとめました。",
           "posts": [
+            "japanese-parent-meeting-interpreter",
             "japanese-bride-honest-review",
             "f6-visa-100-page-proof",
             "mc-interpreter-timing",
@@ -600,6 +603,7 @@
           "title": "基本ガイド",
           "desc": "初めて準備する方が先に読むとよいご案内です。",
           "posts": [
+            "korea-japan-wedding-gifts-qa",
             "f6-visa-income-requirement",
             "introduce-planbit",
             "bilingual-mc-vs-interpreter",
