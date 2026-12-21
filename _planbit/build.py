@@ -207,6 +207,8 @@ ICONS = {
     "car": '<path d="M4 16.5V12l1.8-4.2A2 2 0 0 1 7.6 6.5h8.8a2 2 0 0 1 1.8 1.3L20 12v4.5"/><path d="M3 12h18v4.5H3z"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/>',
     "mic": '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5M9 20.5h6"/>',
     "doc": '<path d="M7 3.5h7l4 4v13H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5v4h4M9 12h6M9 15h6M9 18h3.5"/>',
+    "pin": '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    "heart": '<path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/>',
     "check": '<path d="M5 12.5l4.2 4.2L19 7"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "kakao": '<path d="M12 4.5c-4.7 0-8.5 3-8.5 6.6 0 2.3 1.6 4.4 4 5.6l-.8 3 3.4-2.2c.6.1 1.2.1 1.9.1 4.7 0 8.5-3 8.5-6.5S16.7 4.5 12 4.5z"/>',
@@ -708,12 +710,17 @@ def build_service(lang, i):
     qa = [(L["faq"][k]["q"], L["faq"][k]["a"]) for k in sv.get("faq_ref", [])] + [tuple(x) for x in sv.get("qa", [])]
     posts = [POSTS[lang][x] for x in sv.get("posts", []) if x in POSTS[lang]]
 
+    service_ld = {
+        "@type": "Service", "@id": url + "#service", "url": url, "name": sv["name"],
+        "serviceType": sv.get("service_type", sv["name"]), "description": sv["lead"],
+        "provider": [{"@id": ORG_ID}] + ([{"@id": BASE + "#founder"}] if sv.get("host") else []),
+        "areaServed": sv.get("area_served") or {"@type": "Country", "name": "대한민국" if lang == "ko" else "韓国"},
+        "availableLanguage": ["ko", "ja"],
+        "subjectOf": [{"@id": page_url(lang, x["slug"]) + "#article"} for x in posts]}
+    if sv.get("offer"):
+        service_ld["offers"] = sv["offer"]
     graph = [
-        {"@type": "Service", "@id": url + "#service", "url": url, "name": sv["name"],
-         "serviceType": sv.get("service_type", sv["name"]), "description": sv["lead"],
-         "provider": [{"@id": ORG_ID}] + ([{"@id": BASE + "#founder"}] if sv.get("host") else []),
-         "areaServed": {"@type": "Country", "name": "대한민국" if lang == "ko" else "韓国"},
-         "subjectOf": [{"@id": page_url(lang, x["slug"]) + "#article"} for x in posts]},
+        service_ld,
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc,
          "inLanguage": lang, "isPartOf": {"@id": BASE + "#website"}, "mainEntity": {"@id": url + "#service"},
          "dateModified": UPDATED},
@@ -728,6 +735,23 @@ def build_service(lang, i):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
 
     incl = "".join(f"<li>{esc(t)}</li>" for t in sv["includes"])
+    detail_html = ""
+    for j, d in enumerate(sv.get("details", [])):
+        did = f"svc-detail-{j + 1}"
+        parts = [f'<section class="svc-detail" aria-labelledby="{did}">', f'<h2 id="{did}">{esc(d["title"])}</h2>']
+        if d.get("text"):
+            parts.append(f'<p>{esc(d["text"])}</p>')
+        if d.get("items"):
+            parts.append('<ul>' + "".join(f'<li>{esc(x)}</li>' for x in d["items"]) + '</ul>')
+        if d.get("table"):
+            tb = d["table"]
+            head_cells = "".join(f'<th scope="col">{esc(h)}</th>' for h in tb.get("head", []))
+            body_rows = "".join(
+                '<tr>' + "".join(f'<td>{esc(c)}</td>' for c in row) + '</tr>' for row in tb.get("rows", [])
+            )
+            parts.append(f'<div class="table-wrap"><table><thead><tr>{head_cells}</tr></thead><tbody>{body_rows}</tbody></table></div>')
+        parts.append('</section>')
+        detail_html += "\n    " + "".join(parts)
     host_html = ""
     h = sv.get("host")
     if h:
@@ -774,7 +798,7 @@ def build_service(lang, i):
     <section aria-labelledby="svc-incl">
       <h2 id="svc-incl">{esc(L['svc_includes_title'])}</h2>
       <ul class="checklist">{incl}</ul>
-    </section>
+    </section>{detail_html}
     {host_html}
     <section aria-labelledby="svc-steps">
       <h2 id="svc-steps">{esc(L['process_title'])}</h2>
