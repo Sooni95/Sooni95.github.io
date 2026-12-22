@@ -17,10 +17,18 @@ create table planbit.inquiries (
   start_time    text,
   region        text,
   hall          text,
+  venue_type    text,
   guests_total  text,
   guests_japan  text,
+  family_korean text,
   needs         text[] not null,
+  mc_language   text,
   scenes        text[] not null default '{}',
+  arrival       text,
+  asker_role    text,
+  asker_side    text,
+  consult_by    text,
+  found_via     text,
   note          text,
   memo          text
 );
@@ -93,7 +101,8 @@ begin
   end loop;
 
   insert into planbit.inquiries (receipt, submission_id, lang, wedding_date, wedding_when, start_time, region, hall,
-                                 guests_total, guests_japan, needs, scenes, note)
+                                 guests_total, guests_japan, needs, scenes, note,
+                                 venue_type, family_korean, mc_language, arrival, asker_role, asker_side, consult_by, found_via)
   values (
     v_receipt, sid, payload ->> 'lang', v_date, v_when,
     case when payload ->> 'time' = 'other' then coalesce(nullif(left(btrim(payload ->> 'timeText'), 40), ''), '미정') else v_time end,
@@ -105,7 +114,16 @@ begin
     case when payload -> 'needs' ? 'family'
       then planbit.labels('{"before":"예식 전 대기실·인사","after":"예식 후 사진·식사 자리","eve":"전날 양가 식사","meeting":"상견례"}', payload -> 'scenes')
       else '{}' end,
-    nullif(left(btrim(payload ->> 'note'), 300), '')
+    nullif(left(btrim(payload ->> 'note'), 300), ''),
+    planbit.label('{"hall":"예식장","hotel":"호텔","outdoor":"야외·하우스","trad":"전통혼례","tbd":"미정"}', payload ->> 'style'),
+    planbit.label('{"none":"거의 못 함","some":"조금 가능","most":"대부분 가능"}', payload ->> 'jpKorean'),
+    case when payload -> 'needs' ? 'mc'
+      then planbit.label('{"ko":"한국어 중심, 일본어는 요약","half":"한국어·일본어 반반","ja":"일본어 중심, 한국어는 요약","tbd":"미정"}', payload ->> 'mcLang') end,
+    planbit.label('{"d1":"예식 전날","d3":"2~3일 전","d4":"4일 이상 전","tbd":"미정"}', payload ->> 'arrival'),
+    planbit.label('{"groom":"신랑","bride":"신부","family":"가족","planner":"웨딩플래너"}', payload ->> 'role'),
+    planbit.label('{"kr":"한국 측","jp":"일본 측"}', payload ->> 'side'),
+    planbit.label('{"chat":"채팅","call":"통화","video":"화상 통화"}', payload ->> 'consult'),
+    planbit.label('{"blog":"블로그","search":"검색","friend":"지인 소개","etc":"기타"}', payload ->> 'found')
   );
   return v_receipt;
 end $$;
@@ -114,6 +132,8 @@ revoke all on function planbit.label(jsonb, text), planbit.labels(jsonb, jsonb) 
 revoke all on function public.submit_planbit_inquiry(jsonb) from public, anon, authenticated;
 grant execute on function public.submit_planbit_inquiry(jsonb) to anon;
 
+-- ===== 아래는 Supabase 확장(pg_cron, pg_net)이 필요한 부분 =====
+
 -- 안내한 보관 기간(1년)이 지나기 전에 문의를 지운다. 매일 새벽 4시(한국 시간)에 실행.
 create extension if not exists pg_cron;
 select cron.schedule(
@@ -121,3 +141,53 @@ select cron.schedule(
   '0 19 * * *',
   $$delete from planbit.inquiries where created_at < now() - interval '1 year' + interval '2 days'$$
 );
+
+-- 새 문의를 구글 시트(Apps Script 웹 앱)로 보낸다. 시트가 한 줄을 더하고 메일로 알린다.
+-- 주소와 비밀값은 저장소에 적지 않고 planbit.settings 에 넣는다 (sheet_url, sheet_secret). 주소가 없으면 보내지 않는다.
+-- 시트의 열은 여기서 보내는 순서와 이름을 그대로 따른다.
+create extension if not exists pg_net;
+
+create table planbit.settings (key text primary key, value text not null);
+alter table planbit.settings enable row level security;
+revoke all on planbit.settings from public, anon, authenticated;
+
+create function planbit.notify_inquiry() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_url text; v_secret text;
+begin
+  select value into v_url from planbit.settings where key = 'sheet_url';
+  select value into v_secret from planbit.settings where key = 'sheet_secret';
+  if v_url is null or v_url = '' then return new; end if;
+  perform net.http_post(
+    url := v_url,
+    headers := '{"Content-Type": "application/json"}'::jsonb,
+    timeout_milliseconds := 20000,
+    body := jsonb_build_object('secret', v_secret, 'receipt', new.receipt, 'cells', jsonb_build_array(
+      jsonb_build_array('문의 번호', new.receipt),
+      jsonb_build_array('받은 시각', to_char(new.created_at at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI')),
+      jsonb_build_array('언어', case new.lang when 'ja' then '일본어' else '한국어' end),
+      jsonb_build_array('문의하시는 분', nullif(concat_ws(' / ', new.asker_role, new.asker_side), '')),
+      jsonb_build_array('예식일', coalesce(to_char(new.wedding_date, 'YYYY-MM-DD'), '미정 (' || new.wedding_when || ')')),
+      jsonb_build_array('시작 시간', new.start_time),
+      jsonb_build_array('지역', new.region),
+      jsonb_build_array('예식 형태', new.venue_type),
+      jsonb_build_array('예식장', new.hall),
+      jsonb_build_array('전체 하객', new.guests_total),
+      jsonb_build_array('일본 측 하객', new.guests_japan),
+      jsonb_build_array('일본 측 한국어', new.family_korean),
+      jsonb_build_array('필요한 도움', array_to_string(new.needs, ', ')),
+      jsonb_build_array('사회 언어', new.mc_language),
+      jsonb_build_array('통역 상황', array_to_string(new.scenes, ', ')),
+      jsonb_build_array('일본 가족 입국', new.arrival),
+      jsonb_build_array('상담 방식', new.consult_by),
+      jsonb_build_array('알게 된 경로', new.found_via),
+      jsonb_build_array('기타', new.note))));
+  return new;
+exception when others then
+  return new; -- 알림이 실패해도 문의 저장은 막지 않는다
+end $$;
+revoke all on function planbit.notify_inquiry() from public, anon, authenticated;
+
+create trigger inquiries_notify after insert on planbit.inquiries
+  for each row execute function planbit.notify_inquiry();

@@ -15,8 +15,22 @@
       q: {
         date: "예식은 언제인가요?", time: "예식 시작 시간은요?", place: "어디에서 하시나요?",
         guests: "하객은 몇 분 정도인가요?", needs: "어떤 도움이 필요하세요?",
-        scenes: "통역이 필요한 순간은요?", note: "더 알려 주실 내용이 있나요?"
+        scenes: "통역이 필요한 순간은요?", note: "더 알려 주실 내용이 있나요?",
+        mcLang: "사회는 어떤 언어로 진행할까요?", arrival: "일본 가족은 언제 한국에 오시나요?",
+        who: "문의하시는 분은 누구신가요?", contact: "상담은 어떻게 하면 좋을까요?"
       },
+      styleLabel: "예식 형태",
+      style: { hall: "예식장", hotel: "호텔", outdoor: "야외·하우스", trad: "전통혼례", tbd: "미정" },
+      jpKoreanLabel: "일본 측 가족의 한국어",
+      jpKorean: { none: "거의 못 함", some: "조금 가능", most: "대부분 가능" },
+      mcLang: { ko: "한국어 중심, 일본어는 요약", half: "한국어·일본어 반반", ja: "일본어 중심, 한국어는 요약", tbd: "미정" },
+      arrival: { d1: "예식 전날", d3: "2~3일 전", d4: "4일 이상 전", tbd: "미정" },
+      roleLabel: "문의하시는 분", sideLabel: "어느 쪽이신가요?",
+      role: { groom: "신랑", bride: "신부", family: "가족", planner: "웨딩플래너" },
+      side: { kr: "한국 측", jp: "일본 측" },
+      consultLabel: "희망 상담 방식", foundLabel: "플랜빗을 알게 된 경로",
+      consult: { chat: "채팅", call: "통화", video: "화상 통화" },
+      found: { blog: "블로그", search: "검색", friend: "지인 소개", etc: "기타" },
       intro: "항목을 골라 주시면 플랜빗이 확인하고 상담해 드립니다. 1분이면 됩니다.",
       multi: "여러 개 고르실 수 있어요.",
       dateMode: { fixed: "날짜를 정했어요", open: "아직 미정" },
@@ -63,7 +77,9 @@
       copied: "복사했습니다. 카카오톡 채팅방으로 돌아가 붙여 넣어 주세요.",
       copyFail: "자동으로 복사되지 않았어요. 위 글을 길게 눌러 직접 복사해 주세요.",
       head: "[플랜빗 문의]",
-      out: { date: "예식일", time: "시작 시간", place: "장소", guests: "하객", needs: "필요한 도움", scenes: "통역 상황", note: "기타" },
+      out: { date: "예식일", time: "시작 시간", place: "장소", guests: "하객", needs: "필요한 도움", scenes: "통역 상황", note: "기타",
+        style: "예식 형태", jpKorean: "일본 측 한국어", mcLang: "사회 언어", arrival: "일본 가족 입국", who: "문의하시는 분", consult: "상담 방식", found: "알게 된 경로" },
+      paren: function (x, y) { return x + " (" + y + ")"; },
       tbd: "미정", none: "없음", colon: ": ", comma: ", ",
       noHall: "예식장 미정", noRegion: "지역 미정", all: "전체 ", jp: "일본 측 ",
       periodOut: function (s) { return "미정 (" + s + ")"; },
@@ -73,8 +89,22 @@
       q: {
         date: "挙式はいつですか？", time: "挙式の開始時間は？", place: "会場はどちらですか？",
         guests: "ゲストは何名くらいですか？", needs: "どのようなサポートをご希望ですか？",
-        scenes: "通訳が必要な場面は？", note: "その他、お伝えになりたいことはありますか？"
+        scenes: "通訳が必要な場面は？", note: "その他、お伝えになりたいことはありますか？",
+        mcLang: "司会はどの言語で進めますか？", arrival: "日本のご家族はいつ韓国にいらっしゃいますか？",
+        who: "お問い合わせの方はどなたですか？", contact: "ご相談の方法をお聞かせください"
       },
+      styleLabel: "挙式スタイル",
+      style: { hall: "結婚式場", hotel: "ホテル", outdoor: "屋外・ハウス", trad: "伝統婚礼", tbd: "未定" },
+      jpKoreanLabel: "日本側ご家族の韓国語",
+      jpKorean: { none: "ほとんど話せない", some: "少し話せる", most: "ほぼ話せる" },
+      mcLang: { ko: "韓国語中心、日本語は要約", half: "韓国語・日本語を半々", ja: "日本語中心、韓国語は要約", tbd: "未定" },
+      arrival: { d1: "挙式の前日", d3: "2~3日前", d4: "4日以上前", tbd: "未定" },
+      roleLabel: "お問い合わせの方", sideLabel: "どちら側ですか？",
+      role: { groom: "新郎", bride: "新婦", family: "ご家族", planner: "プランナー" },
+      side: { kr: "韓国側", jp: "日本側" },
+      consultLabel: "ご希望の相談方法", foundLabel: "プランビットを知ったきっかけ",
+      consult: { chat: "チャット", call: "音声通話", video: "ビデオ通話" },
+      found: { blog: "ブログ", search: "検索", friend: "ご紹介", etc: "その他" },
       intro: "項目を選ぶだけで、プランビットが確認してご相談を承ります。1分ほどで終わります。",
       multi: "複数お選びいただけます。",
       dateMode: { fixed: "日にちが決まっている", open: "まだ未定" },
@@ -121,7 +151,9 @@
       copied: "コピーしました。カカオトークのトークルームに戻って貼り付けてください。",
       copyFail: "自動でコピーできませんでした。上の文章を長押ししてコピーしてください。",
       head: "[PLANBIT お問い合わせ]",
-      out: { date: "挙式日", time: "開始時間", place: "会場", guests: "ゲスト", needs: "ご希望のサポート", scenes: "通訳の場面", note: "その他" },
+      out: { date: "挙式日", time: "開始時間", place: "会場", guests: "ゲスト", needs: "ご希望のサポート", scenes: "通訳の場面", note: "その他",
+        style: "挙式スタイル", jpKorean: "日本側の韓国語", mcLang: "司会の言語", arrival: "日本のご家族の到着", who: "お問い合わせの方", consult: "相談方法", found: "知ったきっかけ" },
+      paren: function (x, y) { return x + "（" + y + "）"; },
       tbd: "未定", none: "なし", colon: "：", comma: "、",
       noHall: "式場未定", noRegion: "地域未定", all: "全体 ", jp: "日本側 ",
       periodOut: function (s) { return "未定（" + s + "）"; },
@@ -157,8 +189,9 @@
 
   function steps() {
     var list = ["date", "time", "place", "guests", "needs"];
+    if (a.needs.indexOf("mc") >= 0) list.push("mcLang");
     if (a.needs.indexOf("family") >= 0) list.push("scenes");
-    return list.concat("note", "review");
+    return list.concat("arrival", "who", "contact", "note", "review");
   }
 
   /* ---------- 날짜 */
@@ -183,8 +216,11 @@
   }
   function answered(key) {
     if (key === "time") return !!a.time;
-    if (key === "place") return !!(a.region || trim(a.hall));
-    if (key === "guests") return !!(a.total || a.japan);
+    if (key === "place") return !!(a.region || a.style || trim(a.hall));
+    if (key === "guests") return !!(a.total || a.japan || a.jpKorean);
+    if (key === "who") return !!(a.role || a.side);
+    if (key === "contact") return !!(a.consult || a.found);
+    if (key === "mcLang" || key === "arrival") return !!a[key];
     if (key === "scenes") return a.scenes.length > 0;
     return true;
   }
@@ -211,10 +247,18 @@
     }
     if (key === "needs") return pick(T.needs, a.needs).join(T.comma);
     if (key === "scenes") return pick(T.scenes, a.scenes).join(T.comma) || T.tbd;
-    return trim(a.note) || T.none;
+    if (key === "who") {
+      var role = T.role[a.role], side = T.side[a.side];
+      return role && side ? T.paren(role, side) : role || side || T.tbd;
+    }
+    if (key === "note") return trim(a.note) || T.none;
+    return T[key][a[key]] || T.tbd; // 하나만 고르는 나머지 항목
   }
   function resultText() {
-    return [T.head].concat(steps().slice(0, -1).map(function (key, i) {
+    var has = function (k) { return a.needs.indexOf(k) >= 0; };
+    var keys = ["date", "time", "place", "style", "guests", "jpKorean", "needs", has("mc") && "mcLang", has("family") && "scenes",
+      "arrival", "who", "consult", "found", "note"].filter(Boolean);
+    return [T.head].concat(keys.map(function (key, i) {
       return (i + 1) + ". " + T.out[key] + T.colon + resultValue(key);
     })).join("\n");
   }
@@ -268,10 +312,10 @@
       return [radios("time", T.time, "", true, sync), other];
     },
     place: function () {
-      return [radios("region", T.region, T.regionLabel, true), text("hall", T.hallLabel, T.hallPh, 60)];
+      return [radios("region", T.region, T.regionLabel, true), radios("style", T.style, T.styleLabel, true), text("hall", T.hallLabel, T.hallPh, 60)];
     },
     guests: function () {
-      return [radios("total", T.total, T.totalLabel, true), radios("japan", T.japan, T.japanLabel, true)];
+      return [radios("total", T.total, T.totalLabel, true), radios("japan", T.japan, T.japanLabel, true), radios("jpKorean", T.jpKorean, T.jpKoreanLabel, false)];
     },
     needs: function () {
       return [options("checkbox", "needs", T.needs, "", false, function (k, on, box) {
@@ -288,6 +332,14 @@
         a.scenes = a.scenes.filter(function (x) { return x !== k; });
         if (on) a.scenes.push(k);
       })];
+    },
+    mcLang: function () { return [radios("mcLang", T.mcLang, "", false)]; },
+    arrival: function () { return [radios("arrival", T.arrival, "", true)]; },
+    who: function () {
+      return [radios("role", T.role, T.roleLabel, true), radios("side", T.side, T.sideLabel, true)];
+    },
+    contact: function () {
+      return [radios("consult", T.consult, T.consultLabel, false), radios("found", T.found, T.foundLabel, true)];
     },
     note: function () {
       var box = field("note", T.noteLabel, { tag: "textarea", attrs: { rows: 6, maxLength: 300 } });
@@ -350,7 +402,7 @@
   function allowed(key) {
     if (receipt) return "sent";
     var list = steps(), i = list.indexOf(key);
-    if (i < 0) return key === "scenes" ? "note" : "date";
+    if (i < 0) return key === "scenes" || key === "mcLang" ? "arrival" : "date";
     for (var n = 0; n < i; n++) if (problem(list[n])) return list[n];
     return key;
   }
@@ -412,7 +464,11 @@
       time: a.time || "", timeText: a.timeText || "",
       region: a.region || "", hall: a.hall || "",
       total: a.total || "", japan: a.japan || "",
+      style: a.style || "", jpKorean: a.jpKorean || "",
       needs: a.needs, scenes: a.needs.indexOf("family") >= 0 ? a.scenes : [],
+      mcLang: a.needs.indexOf("mc") >= 0 ? a.mcLang || "" : "",
+      arrival: a.arrival || "", role: a.role || "", side: a.side || "",
+      consult: a.consult || "", found: a.found || "",
       note: a.note || ""
     };
   }
