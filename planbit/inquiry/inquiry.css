@@ -1,0 +1,85 @@
+/* 플랜빗 문의 폼 (한국어·일본어 공용). 빌드로 만들지 않는 파일이라 직접 고친다. 색은 assets/site.css와 같은 값. */
+:root {
+  --bg: #fbf8f4; --surface: #fff; --tint: #f5eee7;
+  --ink: #2a2422; --ink-2: #5a514d; --line: #e9e0d8; --edge: #94877f;
+  --rose: #a8574f; --rose-d: #8c463f; --rose-l: #f4e4e0; --sage: #5b7a63; --kakao: #fee500;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Malgun Gothic", "Noto Sans KR", "Noto Sans JP", sans-serif;
+  --serif: "Noto Serif KR", "AppleMyungjo", serif;
+}
+:lang(ja) { --serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.65 var(--sans); word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+:lang(ja) body { word-break: normal; line-break: strict; }
+p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid rgba(168, 87, 79, .5); outline-offset: 2px; }
+
+.app { max-width: 560px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px 8px; }
+.brand { display: flex; align-items: center; gap: 9px; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.brand span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--rose); color: #fffdfa; font-family: var(--serif); }
+.lang { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #e3cfca; border-radius: 999px; background: var(--surface); color: var(--rose); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+.progress { display: flex; align-items: center; gap: 12px; padding: 4px 20px 0; }
+.track { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar { width: 0; height: 100%; border-radius: 3px; background: var(--rose); transition: width .25s; }
+.count { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+main { flex: 1; padding: 24px 20px 32px; }
+h1 { margin: 0; font: 700 25px/1.4 var(--serif); letter-spacing: -.01em; }
+h1:focus { outline: none; }
+.help { margin-top: 8px; color: var(--ink-2); font-size: 15px; }
+fieldset { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
+legend, .label { display: block; margin-bottom: 10px; padding: 0; font-size: 16px; font-weight: 600; }
+.opts { display: grid; gap: 10px; }
+.opts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 실제 radio·checkbox를 버튼 전체에 겹쳐 두고 모양만 라벨로 보여 준다 */
+.opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); line-height: 1.4; cursor: pointer; }
+.opt input { flex: none; appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--edge); background: var(--surface) center / 14px no-repeat; cursor: pointer; }
+.opt input:focus-visible { outline: none; }
+.opt input[type=radio] { border-radius: 50%; }
+.opt input[type=checkbox] { border-radius: 6px; }
+.opt input:checked { border-color: var(--rose); background-color: var(--rose); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.opt:has(input:checked) { border-color: var(--rose); background: var(--rose-l); font-weight: 600; }
+.opt:has(input:focus-visible) { outline: 3px solid rgba(168, 87, 79, .5); outline-offset: 2px; }
+
+.field { margin-top: 20px; }
+input[type=text], input[type=date], textarea { display: block; width: 100%; min-width: 0; min-height: 52px; padding: 12px 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--surface); font-size: 16px; line-height: 1.5; }
+input[type=date] { -webkit-appearance: none; appearance: none; text-align: left; }
+input::-webkit-date-and-time-value { text-align: left; }
+textarea { resize: vertical; }
+.under { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; color: var(--ink-2); font-size: 14px; }
+.under span { flex: none; font-variant-numeric: tabular-nums; }
+
+#result { margin-top: 20px; padding: 16px; border-color: var(--line); resize: none; overflow: hidden; line-height: 1.7; -webkit-user-select: text; user-select: text; }
+.small { margin-top: 14px; color: var(--ink-2); font-size: 15px; }
+.receipt { margin-top: 24px; padding: 20px; border-radius: 16px; background: var(--rose-l); text-align: center; }
+.receipt span { display: block; font-size: 15px; color: var(--ink-2); }
+.receipt strong { display: block; font-size: 34px; line-height: 1.3; letter-spacing: .04em; color: var(--rose-d); -webkit-user-select: all; user-select: all; }
+.again { min-height: 44px; margin-top: 12px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.dock { position: sticky; bottom: 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.status { margin-bottom: 10px; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--rose-d); }
+.status:empty { display: none; }
+.status.ok { color: #456350; }
+.row { display: flex; gap: 10px; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 20px; border: 1px solid transparent; border-radius: 999px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+.btn.go { flex: 1; background: var(--rose); color: #fff; }
+.btn.go:hover { background: var(--rose-d); }
+.btn.back { background: transparent; border-color: #d9ccc4; }
+.btn.plain { width: 100%; margin-top: 12px; background: var(--surface); border-color: var(--rose); color: var(--rose-d); }
+.btn.kakao { margin-top: 20px; background: var(--kakao); color: #2b2214; }
+.nojs { padding: 40px 20px; }
+
+@media (min-width: 700px) {
+  .app { padding-top: 24px; }
+  h1 { font-size: 29px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }

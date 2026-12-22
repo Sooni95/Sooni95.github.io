@@ -59,6 +59,15 @@ a: 첫 문장에 결론이 오는 답
 
 본문에서 쓸 수 있는 모양: `p.lead`(첫 요약), `ul.checklist`(체크리스트), `ol`(순서), `div.table-wrap > table`(표), `figure`/`figure.card`(이미지), `p.cite`(출처), `p.cta-line`(상담 버튼, `{{kakao_label}}`이 버튼 글자로 바뀐다). 본문 맨 앞에 설명 없는 이미지가 2장 이상이면 카드뉴스 넘김으로 묶인다. 소제목(`h2`)이 3개 이상이면 목차가 자동으로 생긴다.
 
+## 문의 폼 (`planbit/inquiry/`, `planbit/ja/inquiry/`)
+
+카카오톡으로 문의한 고객에게 보내는 링크다. 빌드로 만들지 않고 직접 고치는 파일이며, 빌드와 저녁 자동 업데이트는 이 폴더를 건드리지 않는다.
+
+- `planbit/inquiry/index.html`, `planbit/ja/inquiry/index.html`: 틀과 검색·미리보기 태그.
+- `planbit/inquiry/inquiry.js`, `inquiry.css`: 두 언어가 함께 쓴다. 질문과 선택지 문구는 `inquiry.js` 맨 위 `TEXT`에 있다. 고친 뒤에는 두 `index.html`의 `?v=` 숫자를 올린다.
+- 제출한 문의는 Supabase의 `planbit.inquiries` 표에 저장된다. 표와 저장 함수는 `_planbit/supabase/inquiries.sql`. 바깥에서는 저장 함수만 부를 수 있고 조회는 대시보드에서 한다. 선택지를 바꾸면 이 SQL의 항목 목록도 같이 바꾼다.
+- 가격, 관광·차량·공항 픽업, 비자 "대행" 표현은 넣지 않는다. 이름과 연락처는 묻지 않는다.
+
 ## 매일 저녁 자동 업데이트
 
 자동 업데이트가 `/planbit/` 페이지를 예전 틀로 직접 써 넣으면 그 페이지만 예전 디자인으로 돌아간다. 새 디자인을 유지하려면 자동 업데이트는 위 "새 글 올리기" 1~4번만 하면 된다 (페이지, `llms.txt`, 사이트맵은 빌드가 만든다).
