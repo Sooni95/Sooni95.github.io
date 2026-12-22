@@ -65,7 +65,7 @@ a: 첫 문장에 결론이 오는 답
 
 - `planbit/inquiry/index.html`, `planbit/ja/inquiry/index.html`: 틀과 검색·미리보기 태그.
 - `planbit/inquiry/inquiry.js`, `inquiry.css`: 두 언어가 함께 쓴다. 질문과 선택지 문구는 `inquiry.js` 맨 위 `TEXT`에 있다. 고친 뒤에는 두 `index.html`의 `?v=` 숫자를 올린다.
-- 제출한 문의는 Supabase의 `planbit.inquiries` 표에 저장된다. 표와 저장 함수는 `_planbit/supabase/inquiries.sql`. 바깥에서는 저장 함수만 부를 수 있고 조회는 대시보드에서 한다. 선택지를 바꾸면 이 SQL의 항목 목록도 같이 바꾼다.
+- 제출한 문의는 Supabase의 `planbit.inquiries` 표에 저장된다. 표와 저장 함수는 `_planbit/supabase/inquiries.sql`. 바깥에서는 저장 함수만 부를 수 있고 조회는 대시보드에서 한다. 고객에게 1년 안에 삭제한다고 안내하므로, 1년이 되기 이틀 전에 매일 새벽 자동으로 지운다(pg_cron). 오래 둘 내용은 따로 옮겨 적는다. 선택지를 바꾸면 이 SQL의 항목 목록도 같이 바꾼다.
 - 가격, 관광·차량·공항 픽업, 비자 "대행" 표현은 넣지 않는다. 이름과 연락처는 묻지 않는다.
 
 ## 매일 저녁 자동 업데이트

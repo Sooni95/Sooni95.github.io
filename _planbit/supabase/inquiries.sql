@@ -113,3 +113,11 @@ end $$;
 revoke all on function planbit.label(jsonb, text), planbit.labels(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function public.submit_planbit_inquiry(jsonb) from public, anon, authenticated;
 grant execute on function public.submit_planbit_inquiry(jsonb) to anon;
+
+-- 안내한 보관 기간(1년)이 지나기 전에 문의를 지운다. 매일 새벽 4시(한국 시간)에 실행.
+create extension if not exists pg_cron;
+select cron.schedule(
+  'planbit-inquiries-retention',
+  '0 19 * * *',
+  $$delete from planbit.inquiries where created_at < now() - interval '1 year' + interval '2 days'$$
+);
